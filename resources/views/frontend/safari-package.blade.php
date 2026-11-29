@@ -1,0 +1,44 @@
+@extends('layouts.frontend')
+@section('title', $package['title'].' | JAYBRITT SAFARIS')
+@section('meta_description', $package['excerpt'])
+@section('content')
+<main class="inner-content safari-package-detail">
+    <section class="page-hero package-detail-hero"><img src="{{ $package['image'] }}" alt="{{ $package['title'] }}"><div class="page-hero-shade"></div><div class="container page-hero-copy"><a class="back-link" href="{{ route('destinations.index') }}">← All destinations &amp; packages</a><span class="eyebrow">{{ $package['tag'] }} · {{ $package['region'] }}</span><h1>{{ $package['title'] }}.</h1><p>{{ $package['excerpt'] }}</p></div><span class="package-duration">{{ $package['duration'] }}</span></section>
+
+    <section class="package-facts-section"><div class="container package-facts-grid"><div><span class="eyebrow">Destination</span><strong>{{ $package['region'] }}</strong></div><div><span>Duration</span><strong>{{ $package['duration'] }}</strong></div><div><span>Tour type</span><strong>{{ $package['group'] }}</strong></div><div><span>Travel style</span><strong>Private guided safari</strong></div><div><span>Availability</span><strong>{{ $package['availability'] }}</strong></div><div class="package-facts-price"><span>Rate</span><strong>{{ $package['price'] }}</strong><small>per person · tailored to your dates</small></div></div></section>
+
+    <div class="container package-detail-layout">
+        <article class="package-detail-main">
+            <nav class="package-tabs" aria-label="Safari package details"><a href="#overview">Overview</a><a href="#gallery">Gallery</a><a href="#itinerary">Itinerary</a><a href="#highlights">Highlights</a><a href="#included">Included</a><a href="#packing">Planning</a><a href="#faqs">FAQs</a></nav>
+
+            <section class="package-content-section" id="overview"><span class="eyebrow">Safari overview</span><h2>A journey made around you.</h2><p>{{ $package['excerpt'] }} Your guide and JAYBRITT safari team will help tailor the pace, camp and experiences to suit your travel dates and group.</p><p>Use this itinerary as a starting point. We’ll confirm availability, accommodation options, transfers and a detailed personal quote before you book.</p></section>
+
+            <section class="package-content-section" id="gallery"><span class="eyebrow">A closer look</span><h2>Scenes from {{ $package['region'] }}.</h2><div class="package-gallery-grid">@foreach($package['gallery'] as $photo)<figure><img src="{{ $photo['image'] }}" alt="{{ $photo['caption'] }}" loading="lazy"><figcaption>{{ $photo['caption'] }}</figcaption></figure>@endforeach</div></section>
+
+            <section class="package-content-section" id="itinerary"><span class="eyebrow">A sense of the days</span><h2>Day by day.</h2><div class="itinerary-list">@foreach($package['itinerary'] as [$day, $title, $description])<article class="itinerary-day"><span class="itinerary-day-number">{{ $day }}</span><div><h3>{{ $title }}</h3><p>{{ $description }}</p></div></article>@endforeach</div></section>
+
+            <section class="package-content-section" id="highlights"><span class="eyebrow">The memorable moments</span><h2>Safari highlights.</h2><div class="package-highlights">@foreach($package['highlights'] as $highlight)<div><span>✳</span>{{ $highlight }}</div>@endforeach</div></section>
+
+            <section class="package-content-section" id="included"><span class="eyebrow">Made clear, before you go</span><h2>What your tailored quote can include.</h2><p>Every itinerary is confirmed with you before booking. Depending on your route and camp choices, your personal quote can include:</p><ul class="package-detail-list"><li>Accommodation selected for your trip and budget</li><li>Private guiding and safari activities</li><li>Ground transfers and internal flights where needed</li><li>Park, conservancy and activity fees, listed clearly</li><li>Meals and other inclusions for each selected stay</li></ul></section>
+
+            <section class="package-content-section" id="packing"><span class="eyebrow">A few useful notes</span><h2>Planning your safari.</h2><div class="planning-notes"><p><strong>What to pack</strong><br>Bring comfortable neutral layers, a light warm layer for early mornings, sun protection and comfortable walking shoes. We’ll send a tailored packing list with your final itinerary.</p><p><strong>Dates and availability</strong><br>Travel dates and camp availability are confirmed with our team before booking. Seasonal experiences may have limited availability.</p><p><strong>Changes and cancellation</strong><br>Terms vary by camp, flights and suppliers. We’ll share the applicable payment and cancellation terms alongside your quote, before you confirm.</p></div></section>
+
+            <section class="package-content-section" id="faqs"><span class="eyebrow">Good to know</span><h2>Frequently asked questions.</h2><details class="package-faq"><summary>Can this safari be customised?</summary><p>Yes. We can adjust the pace, accommodation, activities and trip length around your preferences and dates.</p></details><details class="package-faq"><summary>How do I confirm the price?</summary><p>Send an enquiry with your preferred dates and group details. We’ll check availability and prepare a tailored per-person quote.</p></details><details class="package-faq"><summary>When should I book?</summary><p>Availability depends on the season and accommodation. Contact us with your preferred dates and we’ll advise on options.</p></details></section>
+        </article>
+
+        <aside class="package-enquiry-card" aria-label="Enquire about this safari"><div class="enquiry-card-heading"><span>{{ $package['availability'] }}</span><strong>{{ $package['price'] }} <small>/ person</small></strong></div><div class="enquiry-card-body"><p>Share your details and preferred month. We’ll check availability and send you the next steps.</p>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @if($errors->any())<div class="alert">Please check your details and try again.</div>@endif
+            <form method="post" action="{{ route('quote.store') }}" class="package-enquiry-form">@csrf
+                <input type="hidden" name="location" value="{{ $package['region'] }}"><input type="hidden" name="service_needed" value="{{ $package['title'] }}">
+                <div class="package-enquiry-row package-enquiry-contact-row"><div class="field"><label for="package-name">Name</label><input id="package-name" class="input" name="name" value="{{ old('name') }}" required autocomplete="name"></div>
+                <div class="field"><label for="package-phone">Phone / WhatsApp</label><input id="package-phone" class="input" name="phone" value="{{ old('phone') }}" required autocomplete="tel" placeholder="+254 7XX XXX XXX"></div></div>
+                <div class="field"><label for="package-email">Email <span>(optional)</span></label><input id="package-email" class="input" type="email" name="email" value="{{ old('email') }}" autocomplete="email"></div>
+                <div class="package-enquiry-row"><div class="field"><label for="package-group">Group size</label><select id="package-group" class="input" name="property_type"><option value="Solo traveller" @selected(old('property_type') === 'Solo traveller')>1 traveller</option><option value="2 travellers" @selected(old('property_type') === '2 travellers')>2 travellers</option><option value="3-4 travellers" @selected(old('property_type') === '3-4 travellers')>3–4 travellers</option><option value="5-6 travellers" @selected(old('property_type') === '5-6 travellers')>5–6 travellers</option><option value="7+ travellers" @selected(old('property_type') === '7+ travellers')>7+ travellers</option></select></div><div class="field"><label for="package-month">Preferred month <span>(optional)</span></label><select id="package-month" class="input" name="preferred_month"><option value="">Any month</option>@foreach(['January','February','March','April','May','June','July','August','September','October','November','December'] as $month)<option value="{{ $month }}" @selected(old('preferred_month') === $month)>{{ $month }}</option>@endforeach</select></div></div>
+                <button class="btn btn-primary" type="submit">Ask about dates &amp; price</button>
+            </form>
+            @php($wa = preg_replace('/\D+/', '', \App\Models\Setting::get('whatsapp', '254700000000')))
+            <a class="enquiry-whatsapp" href="https://wa.me/{{ $wa }}?text={{ urlencode('Hello JAYBRITT SAFARIS, I would like to enquire about '.$package['title'].'.') }}">Ask on WhatsApp <span>↗</span></a>
+            <p class="enquiry-privacy">No obligation. Your details are only used to respond to this safari enquiry.</p>
+        </div></aside>
+    </div>
+</main>
+@endsection

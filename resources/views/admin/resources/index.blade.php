@@ -1,0 +1,9 @@
+@extends('layouts.admin')
+@section('content')
+@php($addLabel = $resource === 'testimonials' ? 'Add guest story' : 'Write a field note')
+<div class="section-head"><div><span class="eyebrow">JAYBRITT SAFARIS</span><h2>{{ $title }}</h2><p class="lead">{{ $resource === 'testimonials' ? 'Guest stories marked for the website appear in the homepage slider.' : 'Published field notes appear in the public journal.' }}</p></div><a class="btn btn-primary" href="{{ route('admin.'.$resource.'.create') }}">{{ $addLabel }}</a></div>
+<table class="table"><thead><tr><th>{{ $resource === 'testimonials' ? 'Guest story' : 'Field note' }}</th><th>Website status</th><th>Updated</th><th></th></tr></thead><tbody>
+@forelse($items as $item)<tr><td><strong>{{ $item->title ?? $item->name ?? $item->client_name }}</strong><br><small>{{ $resource === 'testimonials' ? collect([$item->role, $item->location])->filter()->implode(' · ') : Str::limit($item->excerpt, 100) }}</small></td><td>{{ ($item->is_active ?? $item->is_published ?? true) ? ($resource === 'testimonials' ? 'Shown on website' : 'Published') : 'Hidden' }}</td><td>{{ $item->updated_at?->format('M d, Y') }}</td><td><a class="btn btn-light" href="{{ route('admin.'.$resource.'.edit', $item) }}">Edit</a><form style="display:inline" method="post" action="{{ route('admin.'.$resource.'.destroy', $item) }}">@csrf @method('DELETE')<button class="btn btn-light" onclick="return confirm('Remove this from the website?')">Delete</button></form></td></tr>
+@empty<tr><td colspan="4">{{ $resource === 'testimonials' ? 'No guest stories yet. Add a genuine safari guest story to feature it on the homepage.' : 'No field notes yet. Add a story for the website journal.' }}</td></tr>@endforelse
+</tbody></table><div style="margin-top:18px">{{ $items->links() }}</div>
+@endsection
